@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فهرس ENT - جامعة 21 سبتمبر</title>
+    
+    <!-- CSS & Fonts -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Dependencies (Stable Versions) -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide-react@latest"></script>
+    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'IBM Plex Sans Arabic', sans-serif;
+            background-color: #F0F4F9;
+            margin: 0;
+            direction: rtl;
+        }
+        .loading-screen {
+            position: fixed;
+            inset: 0;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        .premium-card {
+            background: white;
+            border: 1px solid rgba(0,0,0,0.05);
+            border-radius: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body>
+    <div id="root">
+        <div class="loading-screen">جاري تحميل التطبيق...</div>
+    </div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+        const { motion, AnimatePresence } = FramerMotion;
+        // استدعاء الأيقونات بطريقة تضمن عدم حدوث شاشة بيضاء
+        const icons = LucideReact; 
+
+        const lectures = [
+          { id: 1, title: "Anatomy & physiology of ear", doctor: "د.فؤاد شمسان", links: [ { label: "التقرير", url: "https://t.me/september216thbatchENT/58", type: 'report' }, { label: "التسجيل", url: "https://t.me/september216thbatchENT/56", type: 'recording' }, { label: "الملزمة", url: "https://t.me/september216thbatchENT/55", type: 'materials' } ] },
+          { id: 2, title: "Symptomatology & examination & Assessment of Ear", doctor: "د.فؤاد شمسان", links: [ { label: "التقرير", url: "https://t.me/september216thbatchENT/59", type: 'report' }, { label: "التسجيل", url: "https://t.me/september216thbatchENT/57", type: 'recording' }, { label: "الملزمة", url: "https://t.me/september216thbatchENT/55", type: 'materials' } ] },
+          { id: 3, title: "Otosclerosis, Otitic Barotrauma and Facial nerve", doctor: "د.حنان داؤود", links: [ { label: "التقرير", url: "https://t.me/september216thbatchENT/75", type: 'report' }, { label: "التسجيل", url: "https://t.me/september216thbatchENT/60", type: 'recording' }, { label: "الملزمة", url: "https://t.me/september216thbatchENT/73", type: 'materials' } ] },
+          { id: 4, title: "Diseases of Inner ear and Anatomy & Physiology of Nose & PNS", doctor: "د.حنان داؤود", links: [ { label: "التقرير", url: "https://t.me/september216thbatchENT/74", type: 'report' }, { label: "التسجيل", url: "https://t.me/september216thbatchENT/62", type: 'recording' }, { label: "الملزمة", url: "https://t.me/september216thbatchENT/73", type: 'materials' } ] },
+          { id: 5, title: "Diseases of External Ear", doctor: "د. ضياء السروري", links: [ { label: "التقرير", url: "https://t.me/september216thbatchENT/77", type: 'report' }, { label: "التسجيل", url: "https://t.me/september216thbatchENT/63", type: 'recording' }, { label: "الملزمة", url: "https://t.me/september216thbatchENT/78", type: 'materials' } ] },
+          { id: 6, title: "Acute Otitis media", doctor: "د.زيد المراني", links: [ { label: "التقرير", url: "https://t.me/september216thbatchENT/110", type: 'report' }, { label: "الملزمة", url: "https://t.me/september216thbatchENT/101", type: 'materials' } ] },
+          { id: 7, title: "Anatomy and physiology of the larynx", doctor: "د.خالد عثرب", links: [ { label: "التقرير", url: "https://t.me/september216thbatchENT/87", type: 'report' }, { label: "التسجيل", url: "https://t.me/september216thbatchENT/79", type: 'recording' }, { label: "الملزمة", url: "https://t.me/september216thbatchENT/83", type: 'materials' } ] },
+          { id: 8, title: "Tracheostomy", doctor: "د.خالد عثرب", links: [ { label: "التقرير", url: "https://t.me/september216thbatchENT/88", type: 'report' }, { label: "التسجيل", url: "https://t.me/september216thbatchENT/80", type: 'recording' }, { label: "الملزمة", url: "https://t.me/september216thbatchENT/84", type: 'materials' } ] }
+        ];
+
+        const getIconCfg = (type) => ({
+            report: { name: 'FileText', bg: 'bg-emerald-50 text-emerald-600', lbl: 'تقرير' },
+            recording: { name: 'Mic', bg: 'bg-indigo-50 text-indigo-600', lbl: 'تسجيل' },
+            materials: { name: 'BookOpen', bg: 'bg-blue-50 text-blue-600', lbl: 'ملزمة' },
+            default: { name: 'Folder', bg: 'bg-slate-50 text-slate-600', lbl: 'محتوى' }
+        }[type] || { name: 'Folder', bg: 'bg-slate-50 text-slate-600', lbl: 'محتوى' });
+
+        const Icon = ({ name, size = 18, className = "" }) => {
+            const LucideIcon = icons[name];
+            return LucideIcon ? <LucideIcon size={size} className={className} /> : null;
+        };
+
+        const Splash = ({ onDone }) => {
+            const [p, setP] = useState(0);
+            useEffect(() => {
+                const i = setInterval(() => setP(v => { if(v>=100){clearInterval(i); setTimeout(onDone, 300); return 100;} return v+5; }), 30);
+                return () => clearInterval(i);
+            }, []);
+            return (
+                <motion.div exit={{opacity:0}} className="fixed inset-0 bg-white z-[1000] flex flex-col items-center justify-center p-6 text-center">
+                    <div className="flex gap-4 items-center mb-10">
+                        <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center shadow-sm"><Icon name="Ear" size={24}/></div>
+                        <div className="w-16 h-16 bg-[#2D65FF] text-white rounded-2xl flex items-center justify-center shadow-lg"><Icon name="Stethoscope" size={32}/></div>
+                        <div className="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center"><Icon name="Wind" size={24}/></div>
+                    </div>
+                    <h1 className="text-xl font-bold text-slate-800">جامعة 21 سبتمبر</h1>
+                    <p className="text-[#2D65FF] font-semibold text-sm mb-6 uppercase tracking-wider">كلية الطب البشري</p>
+                    <div className="w-40 h-1 bg-slate-100 rounded-full overflow-hidden">
+                        <motion.div className="h-full bg-[#2D65FF]" initial={{width:0}} animate={{width:`${p}%`}} />
+                    </div>
+                </motion.div>
+            );
+        };
+
+        function App() {
+            const [ready, setReady] = useState(false);
+            const [search, setSearch] = useState('');
+            const filtered = lectures.filter(l => l.title.toLowerCase().includes(search.toLowerCase()) || l.doctor.includes(search));
+
+            return (
+                <div className="min-h-screen">
+                    <AnimatePresence>{!ready && <Splash onDone={() => setReady(true)} />}</AnimatePresence>
+                    {ready && (
+                        <motion.div initial={{opacity:0}} animate={{opacity:1}} className="max-w-xl mx-auto px-5">
+                            <header className="sticky top-0 bg-[#F0F4F9]/80 backdrop-blur-md pt-6 pb-4 z-50">
+                                <div className="flex items-center gap-3 mb-6">
+                                    <div className="w-10 h-10 bg-[#2D65FF] text-white rounded-xl shadow-md flex items-center justify-center shadow-blue-200"><Icon name="Stethoscope" size={20}/></div>
+                                    <div className="flex flex-col">
+                                        <h1 className="text-lg font-bold text-slate-800 leading-none">جامعة 21 سبتمبر</h1>
+                                        <p className="text-[10px] font-black text-[#2D65FF] opacity-60 uppercase tracking-widest mt-1">فهرس ENT • الدفعة 6</p>
+                                    </div>
+                                </div>
+                                <div className="relative">
+                                    <div className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"><Icon name="Search" size={18}/></div>
+                                    <input type="text" placeholder="ابحث بسرعة..." value={search} onChange={e => setSearch(e.target.value)}
+                                           className="w-full bg-white border border-slate-200 rounded-2xl py-3.5 pr-12 pl-6 text-sm outline-none focus:ring-4 focus:ring-blue-500/5 transition-all font-semibold shadow-sm"/>
+                                </div>
+                            </header>
+                            <main className="mt-6 pb-10 space-y-6">
+                                <div className="p-6 bg-[#2D65FF] rounded-[2rem] text-white flex justify-between items-center shadow-xl shadow-blue-500/15">
+                                    <div><h2 className="text-lg font-black leading-tight">مركز المحاضرات</h2><p className="text-[10px] font-bold opacity-80 uppercase">كلية الطب - الدفعة 6</p></div>
+                                    <Icon name="BookOpen" size={28} className="opacity-30" />
+                                </div>
+                                {filtered.map((l, i) => (
+                                    <motion.div key={l.id} initial={{opacity:0, y:10}} animate={{opacity:1, y:0}} transition={{delay:i*0.02}} className="premium-card p-5">
+                                        <div className="mb-4">
+                                            <span className="text-[9px] font-black bg-[#2D65FF] text-white px-2.5 py-1 rounded-lg mb-2 inline-block shadow shadow-blue-100">محاضرة {l.id}</span>
+                                            <h4 className="text-md font-bold text-slate-800 leading-tight mb-1">{l.title}</h4>
+                                            <p className="text-[10px] font-bold text-slate-400 uppercase">د. {l.doctor}</p>
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-3">
+                                            {l.links.map((link, idx) => {
+                                                const cfg = getIconCfg(link.type);
+                                                return (
+                                                    <a key={idx} href={link.url} target="_blank" className="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 hover:bg-white border border-transparent hover:border-blue-100 transition-all group">
+                                                        <div className={`w-9 h-9 rounded-xl flex items-center justify-center transition-transform group-hover:scale-105 ${cfg.bg}`}><Icon name={cfg.name} size={18}/></div>
+                                                        <div className="min-w-0">
+                                                            <span className="text-[8px] font-black text-slate-300 block mb-1 uppercase opacity-80">{cfg.lbl}</span>
+                                                            <span className="text-[11px] font-black text-slate-700 truncate block group-hover:text-blue-600">{link.label}</span>
+                                                        </div>
+                                                    </a>
+                                                );
+                                            })}
+                                        </div>
+                                    </motion.div>
+                                ))}
+                            </main>
+                        </motion.div>
+                    )}
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
